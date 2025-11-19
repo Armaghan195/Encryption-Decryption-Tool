@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Micro Crypto Tool</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 30px auto;
+        }
+        textarea, input {
+            width: 100%;
+            margin: 8px 0;
+            padding: 8px;
+        }
+        button {
+            padding: 8px 16px;
+            margin-right: 8px;
+            cursor: pointer;
+        }
+        .result {
+            margin-top: 16px;
+            padding: 10px;
+            border: 1px solid #ddd;
+            background: #f9f9f9;
+            min-height: 40px;
+        }
+    </style>
+</head>
+<body>
+<h2>Micro Encryption / Decryption Tool</h2>
+
+<label>Text:</label>
+<textarea id="text" rows="4" placeholder="Enter text here..."></textarea>
+
+<label>Key (shift):</label>
+<input id="key" type="number" value="3" />
+
+<button onclick="encrypt()">Encrypt</button>
+<button onclick="decrypt()">Decrypt</button>
+
+<h3>Result:</h3>
+<div class="result" id="result"></div>
+
+<script>
+    const BASE_URL = "http://localhost:8000";
+
+    async function encrypt() {
+        const text = document.getElementById('text').value;
+        const key = document.getElementById('key').value || 3;
+        const res = await sendRequest('/encrypt', text, key);
+        document.getElementById('result').innerText = res || 'Error encrypting';
+    }
+
+    async function decrypt() {
+        const text = document.getElementById('text').value;
+        const key = document.getElementById('key').value || 3;
+        const res = await sendRequest('/decrypt', text, key);
+        document.getElementById('result').innerText = res || 'Error decrypting';
+    }
+
+    async function sendRequest(path, text, key) {
+        try {
+            const body = `text=${encodeURIComponent(text)}&key=${encodeURIComponent(key)}`;
+            const response = await fetch(BASE_URL + path, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                body: body
+            });
+            if (!response.ok) return null;
+            const data = await response.json();
+            return data.result;
+        } catch (e) {
+            console.error(e);
+            return null;
+        }
+    }
+</script>
+</body>
+</html>
